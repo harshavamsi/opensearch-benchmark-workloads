@@ -1,0 +1,258 @@
+{
+  "operation": "q01-checkout-spans-in-the-last-10-minutes",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q02-tail-newest-100-warn-logs-of-one-service-last-15",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q03-any-10-logs-in-the-window",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q04-all-logs-of-one-trace",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q05-slowest-100-requests-of-an-endpoint-last-24-hour",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q06-newest-1-000-logs-all-fields",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q07-errors-by-service-last-hour",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q08-top-20-pods-by-error-log-count-over-7-days",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q09-biggest-traces",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q10-log-rate-per-pod-of-one-service-5-minute-buckets",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q11-error-timeline-of-one-service-1-minute-buckets-o",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q12-log-volume-by-service-6-hour-buckets-over-7-days",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q13-apdex-per-service-last-hour",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q14-error-rate-by-service-version-for-one-service-la",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q15-severity-class-per-service-per-day-over-7-days",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q16-daily-request-count-and-mean-duration-by-service",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q17-total-and-error-log-count-over-7-days",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q18-distinct-pods-in-the-window",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q19-p50-p95-p99-duration-by-service-and-span-name-la",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q20-distinct-traces-per-service-last-hour",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q21-red-per-service-server-spans-15-minute-buckets-o",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q22-distinct-pods-with-errors-per-service-last-24-ho",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q23-daily-distinct-sessions-over-7-days",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q24-hourly-p99-of-one-endpoint-over-7-days",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q25-error-rate-per-namespace-phrase-inside-eval",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q26-count-of-a-full-text-term-last-hour",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q27-newest-100-logs-with-a-common-token",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q28-newest-100-logs-matching-a-phrase-last-24-hours",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q29-full-text-term-in-one-service-5-minute-buckets-o",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q30-wildcard-like-match-on-body-count-by-service-las",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q31-regular-expression-on-body-count-last-24-hours",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q32-newest-100-logs-with-an-ilike-substring",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q33-error-logs-with-the-first-word-extracted",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q34-error-logs-grouped-by-first-word",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q35-access-log-status-per-minute-in-us-east-regions",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q36-count-by-log-level-parsed-from-json-bodies-spath",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q37-log-patterns-for-a-service",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q38-envoy-latency-parse",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q39-one-error-log-per-pod-any-10-pods",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q40-busiest-pods-above-1-000-logs-one-sample-row-eac",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q41-slow-operations-eventstats",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q42-service-dependency-call-counts-child-to-parent-j",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+},
+{
+  "operation": "q43-error-logs-inside-checkout-requests-by-service-o",
+  "warmup-iterations": {{ warmup_iterations | default(1) }},
+  "iterations": {{ test_iterations | default(3) }},
+  "clients": 1
+}

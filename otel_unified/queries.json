@@ -1,0 +1,303 @@
+[
+ {
+  "q": "Q1",
+  "operation": "q01-checkout-spans-in-the-last-10-minutes",
+  "title": "Checkout spans in the last 10 minutes",
+  "data": "spans · 10m",
+  "ppl": "source = ${os_spans} | where service_name = 'checkout' and timestamp >= '${t0}' and timestamp < '${t1}' | stats count() as cnt"
+ },
+ {
+  "q": "Q2",
+  "operation": "q02-tail-newest-100-warn-logs-of-one-service-last-15",
+  "title": "Tail: newest 100 WARN+ logs of one service, last 15 minutes",
+  "data": "logs · 15m",
+  "ppl": "source=${os_logs}\n| where service_name = '${err_service}' and severity_number >= 13 and timestamp >= '${t0}' and timestamp < '${t1}'\n| sort - timestamp\n| head 100\n| fields timestamp, severity_text, body, trace_id"
+ },
+ {
+  "q": "Q3",
+  "operation": "q03-any-10-logs-in-the-window",
+  "title": "Any 10 logs in the window",
+  "data": "logs (OTel v1.2 mapping) · 15m",
+  "ppl": "source = ${os_qlogs} | where `@timestamp` >= '${t0}' and `@timestamp` <= '${t1}' | head 10"
+ },
+ {
+  "q": "Q4",
+  "operation": "q04-all-logs-of-one-trace",
+  "title": "All logs of one trace",
+  "data": "logs · 24h",
+  "ppl": "source=${os_logs}\n| where timestamp >= '${t0}' and timestamp < '${t1}' and trace_id = '${trace_id}'\n| sort timestamp\n| head 100\n| fields timestamp, service_name, span_id, severity_text, body"
+ },
+ {
+  "q": "Q5",
+  "operation": "q05-slowest-100-requests-of-an-endpoint-last-24-hour",
+  "title": "Slowest 100 requests of an endpoint, last 24 hours",
+  "data": "spans · 24h",
+  "ppl": "source=${os_spans}\n| where service_name = 'frontend' and span_kind = 'Server' and http_route = '${route}' and timestamp >= '${t0}' and timestamp < '${t1}'\n| sort - duration_ns\n| head 100\n| fields timestamp, trace_id, duration_ns, status_code"
+ },
+ {
+  "q": "Q6",
+  "operation": "q06-newest-1-000-logs-all-fields",
+  "title": "Newest 1,000 logs, all fields",
+  "data": "logs · 7 days",
+  "ppl": "source=${os_logs} | where timestamp >= '${t0}' and timestamp < '${t1}' | sort - timestamp | head 1000"
+ },
+ {
+  "q": "Q7",
+  "operation": "q07-errors-by-service-last-hour",
+  "title": "Errors by service, last hour",
+  "data": "logs · 1h",
+  "ppl": "source=${os_logs}\n| where timestamp >= '${t0}' and timestamp < '${t1}' and severity_number >= 17\n| stats count() as errors by service_name\n| sort - errors, service_name"
+ },
+ {
+  "q": "Q8",
+  "operation": "q08-top-20-pods-by-error-log-count-over-7-days",
+  "title": "Top 20 pods by error log count over 7 days",
+  "data": "logs · 7 days",
+  "ppl": "source=${os_logs}\n| where severity_number >= 17 and timestamp >= '${t0}' and timestamp < '${t1}'\n| stats count() as n by k8s_pod_name\n| sort - n, k8s_pod_name\n| head 20"
+ },
+ {
+  "q": "Q9",
+  "operation": "q09-biggest-traces",
+  "title": "Biggest traces",
+  "data": "spans · 7 days",
+  "ppl": "source = ${os_spans} | where timestamp >= '${t0}' and timestamp < '${t1}' | stats count() as span_count by trace_id | sort - span_count, trace_id | head 20"
+ },
+ {
+  "q": "Q10",
+  "operation": "q10-log-rate-per-pod-of-one-service-5-minute-buckets",
+  "title": "Log rate per pod of one service, 5-minute buckets, last hour",
+  "data": "logs · 1h",
+  "ppl": "source=${os_logs}\n| where service_name = '${service}' and timestamp >= '${t0}' and timestamp < '${t1}'\n| stats count() as n by span(timestamp, 5m) as bucket, k8s_pod_name\n| sort bucket, k8s_pod_name"
+ },
+ {
+  "q": "Q11",
+  "operation": "q11-error-timeline-of-one-service-1-minute-buckets-o",
+  "title": "Error timeline of one service, 1-minute buckets over 6 hours",
+  "data": "logs · 6h",
+  "ppl": "source=${os_logs}\n| where service_name = '${err_service}' and severity_number >= 17 and timestamp >= '${t0}' and timestamp < '${t1}'\n| stats count() as errors by span(timestamp, 1m) as minute\n| sort minute"
+ },
+ {
+  "q": "Q12",
+  "operation": "q12-log-volume-by-service-6-hour-buckets-over-7-days",
+  "title": "Log volume by service, 6-hour buckets over 7 days",
+  "data": "logs · 7 days",
+  "ppl": "source=${os_logs}\n| where timestamp >= '${t0}' and timestamp < '${t1}'\n| stats count() as n by span(timestamp, 6h) as bucket, service_name\n| sort bucket, service_name"
+ },
+ {
+  "q": "Q13",
+  "operation": "q13-apdex-per-service-last-hour",
+  "title": "Apdex per service, last hour",
+  "data": "spans · 1h",
+  "ppl": "source=${os_spans}\n| where (span_kind = 'Server' or span_kind = 'Consumer') and timestamp >= '${t0}' and timestamp < '${t1}'\n| eval satisfied = if(duration_ns <= 500000000, 1, 0),\n       tolerating = if(duration_ns > 500000000 and duration_ns <= 2000000000, 1, 0)\n| stats count() as total, sum(satisfied) as s, sum(tolerating) as t by service_name\n| eval apdex = round((s + t * 0.5) / total, 4)\n| sort apdex, service_name"
+ },
+ {
+  "q": "Q14",
+  "operation": "q14-error-rate-by-service-version-for-one-service-la",
+  "title": "Error rate by service.version for one service, last 24 hours",
+  "data": "spans · 24h",
+  "ppl": "source=${os_spans}\n| where service_name = '${service}' and timestamp >= '${t0}' and timestamp < '${t1}'\n| eval is_err = if(status_code = 'Error', 1, 0)\n| stats count() as calls, sum(is_err) as errors by service_version\n| sort service_version"
+ },
+ {
+  "q": "Q15",
+  "operation": "q15-severity-class-per-service-per-day-over-7-days",
+  "title": "Severity class per service per day over 7 days",
+  "data": "logs · 7 days",
+  "ppl": "source=${os_logs}\n| where timestamp >= '${t0}' and timestamp < '${t1}'\n| eval sev_class = floor((severity_number + 3) / 4)\n| stats count() as n by span(timestamp, 1d) as day, service_name, sev_class\n| sort day, service_name, sev_class"
+ },
+ {
+  "q": "Q16",
+  "operation": "q16-daily-request-count-and-mean-duration-by-service",
+  "title": "Daily request count and mean duration by service over 7 days",
+  "data": "spans · 7 days",
+  "ppl": "source=${os_spans}\n| where span_kind = 'Server' and timestamp >= '${t0}' and timestamp < '${t1}'\n| stats count() as n, avg(duration_ns) as mean_ns by span(timestamp, 1d) as day, service_name\n| sort day, service_name"
+ },
+ {
+  "q": "Q17",
+  "operation": "q17-total-and-error-log-count-over-7-days",
+  "title": "Total and error log count over 7 days",
+  "data": "logs · 7 days",
+  "ppl": "source=${os_logs}\n| where timestamp >= '${t0}' and timestamp < '${t1}'\n| eval err = if(severity_number >= 17, 1, 0)\n| stats count() as total, sum(err) as errors"
+ },
+ {
+  "q": "Q18",
+  "operation": "q18-distinct-pods-in-the-window",
+  "title": "Distinct pods in the window",
+  "data": "logs (OTel v1.2 mapping) · 15m",
+  "ppl": "source = ${os_qlogs} | where `@timestamp` >= '${t0}' and `@timestamp` <= '${t1}' | stats dc(`resource.attributes.k8s.pod.name`) as pods"
+ },
+ {
+  "q": "Q19",
+  "operation": "q19-p50-p95-p99-duration-by-service-and-span-name-la",
+  "title": "p50/p95/p99 duration by service and span name, last hour",
+  "data": "spans · 1h",
+  "ppl": "source=${os_spans}\n| where timestamp >= '${t0}' and timestamp < '${t1}'\n| stats count() as n, percentile(duration_ns, 50) as p50, percentile(duration_ns, 95) as p95,\n        percentile(duration_ns, 99) as p99 by service_name, span_name\n| sort service_name, span_name"
+ },
+ {
+  "q": "Q20",
+  "operation": "q20-distinct-traces-per-service-last-hour",
+  "title": "Distinct traces per service, last hour",
+  "data": "spans · 1h",
+  "ppl": "source=${os_spans}\n| where timestamp >= '${t0}' and timestamp < '${t1}'\n| stats distinct_count(trace_id) as traces by service_name\n| sort service_name"
+ },
+ {
+  "q": "Q21",
+  "operation": "q21-red-per-service-server-spans-15-minute-buckets-o",
+  "title": "RED per service (server spans), 15-minute buckets over 6 hours",
+  "data": "spans · 6h",
+  "ppl": "source=${os_spans}\n| where span_kind = 'Server' and timestamp >= '${t0}' and timestamp < '${t1}'\n| eval is_err = if(status_code = 'Error', 1, 0)\n| stats count() as calls, sum(is_err) as errors, percentile(duration_ns, 95) as p95\n        by span(timestamp, 15m) as bucket, service_name\n| sort bucket, service_name"
+ },
+ {
+  "q": "Q22",
+  "operation": "q22-distinct-pods-with-errors-per-service-last-24-ho",
+  "title": "Distinct pods with errors per service, last 24 hours",
+  "data": "logs · 24h",
+  "ppl": "source=${os_logs}\n| where severity_number >= 17 and timestamp >= '${t0}' and timestamp < '${t1}'\n| stats distinct_count(k8s_pod_name) as pods by service_name\n| sort service_name"
+ },
+ {
+  "q": "Q23",
+  "operation": "q23-daily-distinct-sessions-over-7-days",
+  "title": "Daily distinct sessions over 7 days",
+  "data": "spans · 7 days",
+  "ppl": "source=${os_spans}\n| where parent_span_id = '' and session_id != '' and timestamp >= '${t0}' and timestamp < '${t1}'\n| stats distinct_count(session_id) as sessions by span(timestamp, 1d) as day\n| sort day"
+ },
+ {
+  "q": "Q24",
+  "operation": "q24-hourly-p99-of-one-endpoint-over-7-days",
+  "title": "Hourly p99 of one endpoint over 7 days",
+  "data": "spans · 7 days",
+  "ppl": "source=${os_spans}\n| where service_name = 'frontend' and span_kind = 'Server' and http_route = '${route}' and timestamp >= '${t0}' and timestamp < '${t1}'\n| stats percentile(duration_ns, 99) as p99, count() as n by span(timestamp, 1h) as hour\n| sort hour"
+ },
+ {
+  "q": "Q25",
+  "operation": "q25-error-rate-per-namespace-phrase-inside-eval",
+  "title": "Error rate per namespace (phrase inside eval)",
+  "data": "logs (OTel v1.2 mapping) · 15m",
+  "ppl": "source = ${os_qlogs} | where `@timestamp` >= '${t0}' and `@timestamp` <= '${t1}' | eval is_error = IF(match_phrase(body, '\"level\":\"ERROR\"'), 1, 0) | stats count() as total, sum(is_error) as errors by resource.attributes.k8s.namespace.name | eval error_rate = errors * 100.0 / total | sort - error_rate | head 10"
+ },
+ {
+  "q": "Q26",
+  "operation": "q26-count-of-a-full-text-term-last-hour",
+  "title": "Count of a full-text term, last hour",
+  "data": "logs · 1h",
+  "ppl": "source=${os_logs}\n| where timestamp >= '${t0}' and timestamp < '${t1}' and match(body, '${term}')\n| stats count() as hits"
+ },
+ {
+  "q": "Q27",
+  "operation": "q27-newest-100-logs-with-a-common-token",
+  "title": "Newest 100 logs with a common token",
+  "data": "logs · 10h",
+  "ppl": "source=${os_logs} | where match(body, 'GET') and timestamp >= '${t0}' and timestamp < '${t1}' | sort - timestamp | head 100"
+ },
+ {
+  "q": "Q28",
+  "operation": "q28-newest-100-logs-matching-a-phrase-last-24-hours",
+  "title": "Newest 100 logs matching a phrase, last 24 hours",
+  "data": "logs · 24h",
+  "ppl": "source=${os_logs}\n| where timestamp >= '${t0}' and timestamp < '${t1}' and match_phrase(body, '${phrase}')\n| sort - timestamp\n| head 100\n| fields timestamp, service_name, severity_text, body"
+ },
+ {
+  "q": "Q29",
+  "operation": "q29-full-text-term-in-one-service-5-minute-buckets-o",
+  "title": "Full-text term in one service, 5-minute buckets over 24 hours",
+  "data": "logs · 24h",
+  "ppl": "source=${os_logs}\n| where service_name = '${service}' and timestamp >= '${t0}' and timestamp < '${t1}' and match(body, '${term}')\n| stats count() as n by span(timestamp, 5m) as bucket\n| sort bucket"
+ },
+ {
+  "q": "Q30",
+  "operation": "q30-wildcard-like-match-on-body-count-by-service-las",
+  "title": "Wildcard (LIKE) match on body, count by service, last 24 hours",
+  "data": "logs · 24h",
+  "ppl": "source=${os_logs}\n| where timestamp >= '${t0}' and timestamp < '${t1}' and like(body, '%${frag}%')\n| stats count() as n by service_name\n| sort service_name"
+ },
+ {
+  "q": "Q31",
+  "operation": "q31-regular-expression-on-body-count-last-24-hours",
+  "title": "Regular expression on body, count, last 24 hours",
+  "data": "logs · 24h",
+  "ppl": "source=${os_logs}\n| where timestamp >= '${t0}' and timestamp < '${t1}'\n| regex body='${regex}'\n| stats count() as n"
+ },
+ {
+  "q": "Q32",
+  "operation": "q32-newest-100-logs-with-an-ilike-substring",
+  "title": "Newest 100 logs with an ILIKE substring",
+  "data": "logs · 7 days",
+  "ppl": "source=${os_logs} | where ilike(body, '%${frag}%') and timestamp >= '${t0}' and timestamp < '${t1}' | eval ts = timestamp | sort - ts | head 100 | fields ts, service_name, severity_text, body"
+ },
+ {
+  "q": "Q33",
+  "operation": "q33-error-logs-with-the-first-word-extracted",
+  "title": "ERROR logs with the first word extracted",
+  "data": "logs (OTel v1.2 mapping) · 15m",
+  "ppl": "source = ${os_qlogs} | where `@timestamp` >= '${t0}' and `@timestamp` <= '${t1}' and severityText = 'ERROR' | rex field=body '(?<w>\\w+)' | head 10"
+ },
+ {
+  "q": "Q34",
+  "operation": "q34-error-logs-grouped-by-first-word",
+  "title": "ERROR logs grouped by first word",
+  "data": "logs (OTel v1.2 mapping) · 15m",
+  "ppl": "source = ${os_qlogs} | where `@timestamp` >= '${t0}' and `@timestamp` <= '${t1}' and severityText = 'ERROR' | rex field=body '(?<w>\\w+)' | stats count() by w"
+ },
+ {
+  "q": "Q35",
+  "operation": "q35-access-log-status-per-minute-in-us-east-regions",
+  "title": "Access-log status per minute in us-east regions (rex parsing)",
+  "data": "logs (OTel v1.2 mapping) · 15m",
+  "ppl": "source = ${os_qlogs} attributes.cluster.region=us-east-* | where `@timestamp` >= '${t0}' and `@timestamp` <= '${t1}' | rex field=body \"logtype=(?<logtype>[^\\s]+)\" | rex field=body \"http_status=(?<httpstatus>\\d+)\" | rex field=body \"uri=\\\"(?<uri>[^\\\"]+)\\\"\" | rex field=body \"user_agent=\\\"(?<useragent>[^\\\"]+)\\\"\" | where LIKE(logtype, 'ws:access') | stats count() as cnt by httpstatus, span(`@timestamp`, 1m)"
+ },
+ {
+  "q": "Q36",
+  "operation": "q36-count-by-log-level-parsed-from-json-bodies-spath",
+  "title": "Count by LOG_LEVEL parsed from JSON bodies (spath)",
+  "data": "logs (OTel v1.2 mapping) · 15m",
+  "ppl": "source = ${os_qlogs} | where `@timestamp` >= '${t0}' and `@timestamp` <= '${t1}' | spath input=body | stats count() as cnt by LOG_LEVEL"
+ },
+ {
+  "q": "Q37",
+  "operation": "q37-log-patterns-for-a-service",
+  "title": "Log patterns for a service",
+  "data": "logs · 7 days",
+  "ppl": "source=${os_logs} | where service_name = 'cart' and isnotnull(body) and not like(body, '%ValkeyCartStore%') and timestamp >= '${t0}' and timestamp < '${t1}' | patterns body | stats count() as n by patterns_field | sort - n | head 20"
+ },
+ {
+  "q": "Q38",
+  "operation": "q38-envoy-latency-parse",
+  "title": "Envoy latency (parse)",
+  "data": "logs · 7 days",
+  "ppl": "source = ${os_logs} | where service_name = 'frontend-proxy' and timestamp >= '${t0}' and timestamp < '${t1}' | parse body '^logtype=ws:access http_status=\\d+ method=(?<method>\\S+) uri=\"(?<path>[^\"?]+)[^\"]*\" bytes=\\d+ duration_ms=(?<dur>\\d+)[\\s\\S]*' | where method != '' | eval d = cast(dur as int) | stats count() as n, avg(d) as avg_ms, percentile(d, 95) as p95_ms, max(d) as max_ms by method, path | sort - n, method, path | head 20"
+ },
+ {
+  "q": "Q39",
+  "operation": "q39-one-error-log-per-pod-any-10-pods",
+  "title": "One ERROR log per pod, any 10 pods",
+  "data": "logs (OTel v1.2 mapping) · 15m",
+  "ppl": "source = ${os_qlogs} | where `@timestamp` >= '${t0}' and `@timestamp` <= '${t1}' and severityText = 'ERROR' | dedup `resource.attributes.k8s.pod.name` | head 10"
+ },
+ {
+  "q": "Q40",
+  "operation": "q40-busiest-pods-above-1-000-logs-one-sample-row-eac",
+  "title": "Busiest pods above 1,000 logs, one sample row each",
+  "data": "logs (OTel v1.2 mapping) · 15m",
+  "ppl": "source = ${os_qlogs} | where `@timestamp` >= '${t0}' and `@timestamp` <= '${t1}' | eventstats count() as pod_total by resource.attributes.k8s.pod.name | where pod_total > 1000 | dedup resource.attributes.k8s.pod.name | sort - pod_total | head 10"
+ },
+ {
+  "q": "Q41",
+  "operation": "q41-slow-operations-eventstats",
+  "title": "Slow operations (eventstats)",
+  "data": "spans · 7 days",
+  "ppl": "source=${os_spans} | where service_name = 'frontend' and span_kind = 'Server' and timestamp >= '${t0}' and timestamp < '${t1}' | eval affected = if(duration_ns > 100000000, 1, 0) | stats count() as total, sum(affected) as affected by span_name | eventstats sum(total) as all_total, sum(affected) as all_affected | eval rate = round(cast(affected as double) / total, 4), overall_rate = round(cast(all_affected as double) / all_total, 4) | where total >= 20 | sort - rate | head 20"
+ },
+ {
+  "q": "Q42",
+  "operation": "q42-service-dependency-call-counts-child-to-parent-j",
+  "title": "Service dependency call counts (child to parent join), last hour",
+  "data": "spans · 1h",
+  "ppl": "source=${os_spans}\n| where timestamp >= '${t0}' and timestamp < '${t1}'\n| join left = c right = p ON c.parent_span_id = p.span_id AND c.trace_id = p.trace_id\n    [ source=${os_spans} | where timestamp >= '${t0}' and timestamp < '${t1}' ]\n| where c.service_name != p.service_name\n| stats count() as calls by p.service_name, c.service_name\n| sort p.service_name, c.service_name"
+ },
+ {
+  "q": "Q43",
+  "operation": "q43-error-logs-inside-checkout-requests-by-service-o",
+  "title": "Error logs inside checkout requests, by service, one hour",
+  "data": "logs + spans · 1h, incident hours",
+  "ppl": "source=${os_logs}\n| where severity_number >= 17 and timestamp >= '${t0}' and timestamp < '${t1}' and trace_id != ''\n| join left = l right = s ON l.trace_id = s.trace_id\n    [ source=${os_spans} | where service_name = 'frontend' and span_kind = 'Server'\n        and http_route = '/api/checkout' and timestamp >= '${t0_m5}' and timestamp < '${t1}' ]\n| stats count() as error_logs, distinct_count(l.trace_id) as traces by l.service_name\n| sort - error_logs, l.service_name"
+ }
+]

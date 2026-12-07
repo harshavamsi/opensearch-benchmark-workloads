@@ -1,0 +1,29 @@
+{% import "benchmark.helpers" as benchmark with context %}
+{
+  "version": 2,
+  "description": "Unified Query Set v1.22: 43 PPL queries over OpenTelemetry logs and spans, from simple filters (level 1) to joins (level 9). Query-only: the data must already be indexed.",
+  "indices": [
+    {
+      "name": "{{ logs_index | default('otel-logs') }}"
+    },
+    {
+      "name": "{{ spans_index | default('otel-spans') }}"
+    },
+    {
+      "name": "{{ qlogs_index | default('otel-logs-v12') }}"
+    }
+  ],
+  "operations": [
+    {{ benchmark.collect(parts="operations/*.json") }}
+  ],
+  "test_procedures": [
+    {
+      "name": "ppl-queries",
+      "description": "The 43 queries in the order of the set (level 1 to 9), one client, warmup_iterations (default 1) and test_iterations (default 3) requests each.",
+      "default": true,
+      "schedule": [
+        {{ benchmark.collect(parts="test_procedures/*.json") }}
+      ]
+    }
+  ]
+}
